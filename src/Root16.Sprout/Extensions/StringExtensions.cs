@@ -25,4 +25,9 @@ public static partial class StringExtensions
     {
         return string.IsNullOrEmpty(value) ? value : SecurityElement.Escape(value);
     }
+
+    public static string? RemoveNewLines(this string? value)
+    {
+        return value?.Replace("\r\n", string.Empty, StringComparison.Ordinal)?.Replace("\n", string.Empty, StringComparison.Ordinal);
+    }
 }
