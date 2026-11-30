@@ -4,6 +4,7 @@ using Root16.Sprout.Progress;
 using Root16.Sprout.SpectreConsole.ProgressColumns;
 using Spectre.Console;
 using System.Collections.Concurrent;
+using System.Numerics;
 
 namespace Root16.Sprout.SpectreConsole;
 
@@ -41,7 +42,7 @@ public class SpectreConsoleProgressListener(ILogger<SpectreConsoleProgressListen
                 // Since we are inside the lock, avoid the GetOrAdd delegate allocation
                 if (!_progressTasks.TryGetValue(name, out task))
                 {
-                    task = _progressContext!.AddTask(name, autoStart: false);
+                    task = _progressContext!.AddTask(name, autoStart: false, maxValue: 0);
                     _progressTasks.TryAdd(name, task);
                 }
             }
@@ -83,6 +84,15 @@ public class SpectreConsoleProgressListener(ILogger<SpectreConsoleProgressListen
 
     public async Task OnRunComplete()
     {
+        if (_progressTasks.TryGetValue("migration", out var migrationTask))
+        {
+            migrationTask.Description = "Finished Step(s)";
+            migrationTask.IsIndeterminate = false;
+            migrationTask.MaxValue = 1;
+            migrationTask.Value = 1;
+            migrationTask.StopTask();
+        }
+
         // Stop any unfinished tasks so the console context can complete
         foreach (var task in _progressTasks.Values)
         {
@@ -92,7 +102,6 @@ public class SpectreConsoleProgressListener(ILogger<SpectreConsoleProgressListen
             }
         }
 
-        // Instantly signal the StartAsync delegate to finish
         _runCompleted.TrySetResult();
 
         if (_consoleTask != null)
@@ -126,6 +135,7 @@ public class SpectreConsoleProgressListener(ILogger<SpectreConsoleProgressListen
                     new StepDescriptionColumn(),    // Task description
                     new ProgressBarColumn(),        // Progress bar
                     new PercentageColumn(),         // Percentage
+                    new RecordCountColumn(),        // Processed Amounts vs Totals
                     new RemainingTimeColumn(),      // Remaining time
                     new SpinnerColumn(),
                 ])
@@ -136,7 +146,7 @@ public class SpectreConsoleProgressListener(ILogger<SpectreConsoleProgressListen
 
                     foreach (var step in stepNames)
                     {
-                        _progressTasks.TryAdd(step, ctx.AddTask(step, false));
+                        _progressTasks.TryAdd(step, ctx.AddTask(step, false, maxValue: 0));
                     }
 
                     _initialized.TrySetResult();
