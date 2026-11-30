@@ -39,8 +39,6 @@ jobs:
         cache: true
         cache-dependency-path: '**/packages.lock.json'
         source-url: https://api.nuget.org/v3/index.json
-      env:
-        NUGET_AUTH_TOKEN: ${{ secrets.NUGET_API_KEY }}
     
     - name: Build solution and generate NuGet package
       run: |
