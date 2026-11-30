@@ -13,7 +13,7 @@ namespace Root16.Sprout.Sample.SpectreConsole
 
         public ReusableStepForSpectreConsole(BatchProcessor batchProcessor)
         {
-            BatchSize = 5000;
+            BatchSize = 250;
             processor = batchProcessor;
             for (int i = 0; i < Random.Shared.Next(10000, 60000); i++)
             {
