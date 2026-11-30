@@ -38,7 +38,6 @@ jobs:
         dotnet-version: 10.0.x
         cache: true
         cache-dependency-path: '**/packages.lock.json'
-        source-url: https://api.nuget.org/v3/index.json
     
     - name: Build solution and generate NuGet package
       run: |
